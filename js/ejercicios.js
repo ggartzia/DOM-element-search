@@ -30,8 +30,6 @@ function htmlEjercicio(ejercicio, numero) {
 		<div class="ejercicio">
 			<p><b>${numero}.</b>${ejercicio.enunciado}</p>
 			<details>
-				<summary>Ver solución</summary>
-				<pre>${escaparHtml(quitarSangria(ejercicio.solucion))}</pre>
 	`;
 
 	if (ejercicio.explicacion) {
