@@ -1,0 +1,30 @@
+/* ================================================================
+   CABECERA
+   Título de la página, introducción e índice de secciones.
+   ================================================================ */
+
+.cabecera {
+	padding-bottom: 18px;
+}
+
+.cabecera p {
+	max-width: 68ch;
+	margin: 0;
+	color: var(--apagado);
+}
+
+
+/* ---------- Índice de secciones ---------- */
+
+.indice {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 18px;
+	margin-top: 18px;
+	font-weight: 500;
+}
+
+.indice a {
+	color: var(--tinta);
+	text-underline-offset: 4px;
+}

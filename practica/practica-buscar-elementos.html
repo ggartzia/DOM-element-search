@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Práctica DOM: buscar elementos</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    .anuncios { list-style: none; padding: 0; display: grid; gap: .5rem; }
+    .anuncio { border: 1px solid #ccc; padding: .5rem .8rem; }
+    .anuncio h3 { margin: 0; font-size: 1rem; }
+    .anuncio p { margin: .2rem 0 0; color: #555; }
+    .urgente { border-left: 4px solid #111; }
+    table { border-collapse: collapse; margin-top: 1rem; }
+    th, td { border: 1px solid #ccc; padding: .3rem .6rem; text-align: left; }
+    caption { text-align: left; font-weight: bold; }
+    /* Lo usa la función marcar() */
+    .marcado { outline: 3px solid #ffe600; background: #fff7b0; }
+  </style>
+</head>
+<body>
+
+  <section id="tablon" class="tablon">
+    <h2>Tablón de anuncios</h2>
+    <ul class="anuncios">
+      <li class="anuncio urgente" data-cat="evento"><h3>Charla de ciberseguridad</h3><p>Jueves a las 10:00 en el salón de actos.</p></li>
+      <li class="anuncio" data-cat="venta"><h3>Vendo portátil</h3><p>16 GB de RAM, poco uso. Preguntad en 2º DAW.</p></li>
+      <li class="anuncio" data-cat="aviso"><h3>Cambio de horario</h3><p>El lunes la tutoría pasa a las 12:00.</p></li>
+      <li class="anuncio" data-cat="venta"><h3>Libros de 1º</h3><p>Lote completo a mitad de precio.</p></li>
+    </ul>
+
+    <form name="filtro">
+      <input name="busqueda" value="portátil">
+      <select name="categoria">
+        <option>todas</option><option>evento</option><option>venta</option><option>aviso</option>
+      </select>
+    </form>
+
+    <table class="examenes">
+      <caption>Próximos exámenes</caption>
+      <thead><tr><th>Módulo</th><th>Fecha</th></tr></thead>
+      <tbody>
+        <tr><td>Cliente</td><td>15/12</td></tr>
+        <tr><td>Despliegue</td><td>18/12</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>
+    <p><a href="https://developer.mozilla.org/es/docs/Web/API/Document/querySelector">MDN: querySelector</a> ·
+       <a href="https://developer.mozilla.org/es/docs/Web/API/Element/closest">MDN: closest</a></p>
+  </footer>
+
+  <script>
+    // Función de ayuda: resalta en amarillo un elemento o una colección.
+    // Uso: marcar(elemento)  ·  marcar(coleccion)  ·  marcar(null) avisa por consola
+    function marcar(x) {
+      if (!x) { console.warn("marcar(): no hay nada que marcar (" + x + ")"); return; }
+      const lista = x instanceof Element ? [x] : [...x];
+      lista.forEach(el => el.classList.add("marcado"));
+      console.log("Marcados:", lista.length);
+    }
+
+    // ============ BÁSICO ============
+    // 1. Obtén el tablón por su id y muestra cuántos hijos tiene.
+
+    // 2. Muestra el texto de todos los <h3> con getElementsByTagName y for...of.
+
+    // 3. Con getElementsByName, obtén el select de categorías y muestra cuántas
+    //    opciones tiene. ¿Qué tipo de colección devuelve?
+
+    // 4. Busca un id que no exista y muestra el resultado. Intenta leer su
+    //    textContent. Escribe la versión segura.
+
+    // 5. Compara children.length y childNodes.length de la lista de anuncios.
+    //    Explica la diferencia.
+
+    // ============ APLICACIÓN ============
+    // 6. Con un selector de atributo, obtén los anuncios de categoría "venta" y márcalos.
+
+    // 7. Construye con map un array con los títulos en mayúsculas.
+    //    Hazlo de dos formas: con spread [...] y con Array.from.
+
+    // 8. Encuentra el título "Vendo portátil", sube a su <li> con closest
+    //    y muestra su atributo data-cat.
+
+    // 9. Desde el primer anuncio, recorre sus hermanos con nextElementSibling
+    //    en un while y muestra cada título.
+
+    // 10. Desde la primera celda de la tabla, obtén la tabla con closest
+    //     y cuenta las filas del tbody.
+
+    // ============ RETO ============
+    // 11. Guarda las <li> con getElementsByTagName y con querySelectorAll.
+    //     Añade un anuncio con esta línea y vuelve a mostrar los dos length:
+    //     document.querySelector(".anuncios").insertAdjacentHTML("beforeend",
+    //       '<li class="anuncio" data-cat="aviso"><h3>Nuevo</h3><p>…</p></li>');
+    //     ¿Qué pasa? ¿Por qué?
+
+    // 12. Escribe buscarAnuncios(categoria): devuelve un array con los títulos
+    //     de esa categoría, o [] si no hay ninguno.
+
+    // 13. Solo con atajos de document: muestra el título de la página, cuántos
+    //     enlaces hay y el valor del campo "busqueda" del formulario "filtro".
+
+    // 14. Explica por qué este código es ineficiente y reescríbelo:
+    //     for (let i = 0; i < document.querySelectorAll("h3").length; i++)
+    //       console.log(document.querySelectorAll("h3")[i].textContent);
+
+    // 15. Escribe siguiente(li): devuelve el anuncio siguiente y, si es el
+    //     último, vuelve al primero (navegación circular).
+
+  </script>
+</body>
+</html>

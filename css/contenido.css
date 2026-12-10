@@ -1,0 +1,118 @@
+/* ================================================================
+   CONTENIDO
+   Resumen teórico: texto, tablas, avisos y la "familia" de nodos.
+   ================================================================ */
+
+.lectura {
+	max-width: 860px;
+}
+
+.lectura h2 {
+	margin-top: 1.6em;
+}
+
+.lectura h2:first-child {
+	margin-top: 0;
+}
+
+.lectura p {
+	max-width: 70ch;
+}
+
+
+/* ---------- Tablas ---------- */
+
+.tabla {
+	width: 100%;
+	margin: 14px 0;
+	border-collapse: collapse;
+	font-size: 15px;
+}
+
+.tabla th,
+.tabla td {
+	padding: 9px 10px;
+	border-bottom: 1px solid var(--plano);
+	text-align: left;
+	vertical-align: top;
+}
+
+.tabla th {
+	border-bottom: 2px solid var(--tinta);
+}
+
+/* En el móvil, cada fila se apila y cada celda lleva su etiqueta
+   (el atributo data-etiqueta lo pone js/utilidades.js) */
+@media (max-width: 600px) {
+	.tabla {
+		font-size: 13px;
+	}
+
+	.tabla-apilable thead {
+		display: none;
+	}
+
+	.tabla-apilable tr {
+		display: grid;
+		padding-block: 10px;
+	}
+
+	.tabla-apilable td {
+		display: flow-root;
+		padding: 3px 0;
+		padding-inline-start: 8em;
+		border: 0;
+	}
+
+	.tabla-apilable td::before {
+		content: attr(data-etiqueta);
+		float: inline-start;
+		width: 7.5em;
+		margin-inline-start: -8em;
+		color: var(--apagado);
+	}
+}
+
+
+/* ---------- Avisos ---------- */
+
+.aviso {
+	margin: 18px 0;
+	padding: 14px 18px;
+	border: 1px solid var(--tinta);
+}
+
+.aviso b {
+	display: block;
+	margin-bottom: 4px;
+}
+
+.aviso p {
+	margin: 4px 0;
+}
+
+.aviso-destacado {
+	border: 3px solid var(--amarillo);
+}
+
+
+/* ---------- Padre, hijos y hermanos ---------- */
+
+.familia {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+	gap: 10px;
+	margin: 14px 0;
+	padding: 0;
+	list-style: none;
+}
+
+.familia li {
+	padding: 12px 14px;
+	background: var(--suave);
+}
+
+.familia b {
+	display: block;
+	margin-bottom: 4px;
+}

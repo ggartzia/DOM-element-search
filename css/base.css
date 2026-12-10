@@ -1,0 +1,144 @@
+/* ================================================================
+   BASE
+   Variables de color (modo claro y oscuro), tipografía y estilos
+   generales que comparte toda la página.
+   ================================================================ */
+
+
+/* ---------- Variables ---------- */
+
+:root {
+	color-scheme: light dark;
+
+	--fondo:    light-dark(#ffffff, #1a1a19);
+	--tinta:    light-dark(#111111, #ececea);
+	--apagado:  light-dark(#5a5a54, #a8a8a2);
+	--plano:    light-dark(#d8d8d4, #2b2b29);
+	--suave:    light-dark(#f1f1ee, #222220);
+	--amarillo: #ffe600;
+	--error:    #c1121f;
+
+	--letra:        "Hanken Grotesk", system-ui, sans-serif;
+	--letra-codigo: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* Permite forzar un tema con data-theme en <html> */
+:root[data-theme="light"] {
+	color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+	color-scheme: dark;
+}
+
+
+/* ---------- Reset mínimo ---------- */
+
+* {
+	box-sizing: border-box;
+	min-width: 0;
+}
+
+html {
+	scroll-padding-top: 20px;
+}
+
+body {
+	margin: 0;
+	background: var(--fondo);
+	color: var(--tinta);
+	font: 16px/1.55 var(--letra);
+	overflow-x: clip;
+}
+
+
+/* ---------- Estructura ---------- */
+
+/* Franja a todo el ancho con relleno lateral */
+.banda {
+	padding: clamp(28px, 4vw, 64px) max(5vw, 16px);
+}
+
+/* Limita el ancho del contenido y lo centra */
+.contenedor {
+	max-width: 1240px;
+	margin: 0 auto;
+}
+
+
+/* ---------- Títulos ---------- */
+
+h1,
+h2 {
+	margin: 0 0 0.4em;
+	font-weight: 700;
+	line-height: 1.08;
+	text-wrap: balance;
+}
+
+h1 {
+	font-size: clamp(32px, 4.4vw, 48px);
+}
+
+h2 {
+	font-size: clamp(24px, 3vw, 34px);
+}
+
+
+/* ---------- Código ---------- */
+
+code,
+pre {
+	font-family: var(--letra-codigo);
+	font-size: 14px;
+}
+
+code {
+	overflow-wrap: anywhere;
+}
+
+pre {
+	overflow-x: auto;
+	margin: 12px 0;
+	padding: 14px 16px;
+	background: var(--suave);
+	border-left: 3px solid var(--tinta);
+	line-height: 1.5;
+	tab-size: 4;
+}
+
+/* Código dentro de un párrafo, lista o tabla */
+p code,
+li code,
+td code {
+	padding: 1px 5px;
+	background: var(--suave);
+}
+
+
+/* ---------- Controles ---------- */
+
+button,
+input {
+	font: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+summary:focus-visible,
+a:focus-visible {
+	outline: 3px solid var(--tinta);
+	outline-offset: 2px;
+}
+
+
+/* ---------- Accesibilidad: menos movimiento ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}

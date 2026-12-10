@@ -1,0 +1,69 @@
+/* ================================================================
+   EJERCICIOS
+   Bloques por nivel, enunciados y soluciones desplegables.
+   ================================================================ */
+
+.banda-ejercicios {
+	background: var(--suave);
+}
+
+.banda-ejercicios .lectura > p {
+	color: var(--apagado);
+}
+
+
+/* ---------- Título de cada nivel ---------- */
+
+.nivel {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+	margin: 1.6em 0 0.6em;
+	font-size: 20px;
+}
+
+.nivel span {
+	font-size: 14px;
+	font-weight: 400;
+	color: var(--apagado);
+}
+
+
+/* ---------- Tarjeta de ejercicio ---------- */
+
+.ejercicio {
+	margin: 0 0 10px;
+	padding: 14px 18px;
+	background: var(--fondo);
+	border: 1px solid var(--plano);
+}
+
+.ejercicio > p {
+	margin: 0;
+}
+
+.ejercicio > p b {
+	margin-right: 6px;
+}
+
+
+/* ---------- Solución ---------- */
+
+.ejercicio summary {
+	display: flex;
+	align-items: center;
+	min-height: 32px;
+	margin-top: 8px;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.ejercicio pre {
+	background: var(--suave);
+}
+
+.ejercicio .explicacion {
+	margin: 6px 0 0;
+	font-size: 15px;
+	color: var(--apagado);
+}

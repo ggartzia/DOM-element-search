@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>DOM: buscar elementos</title>
+	<meta name="claude:search" content="Página de clase sobre cómo buscar y recorrer elementos del DOM en JavaScript: getElementById, querySelector, querySelectorAll, colecciones vivas y estáticas, navegación entre padres, hijos y hermanos, y atajos de document. Incluye un laboratorio interactivo donde se ejecuta cada método sobre un tablón de anuncios de ejemplo y los resultados se resaltan en amarillo, más quince ejercicios con soluciones desplegables.">
+
+	<!-- Tipografías -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+
+	<!-- Estilos del proyecto -->
+	<link rel="stylesheet" href="css/base.css">
+	<link rel="stylesheet" href="css/cabecera.css">
+	<link rel="stylesheet" href="css/laboratorio.css">
+	<link rel="stylesheet" href="css/contenido.css">
+	<link rel="stylesheet" href="css/ejercicios.css">
+</head>
+<body>
+
+	<!-- ============================================================
+	     CABECERA
+	     ============================================================ -->
+	<header class="banda cabecera">
+		<div class="contenedor">
+			<h1>Buscar elementos en el DOM</h1>
+			<p>
+				Para manipular un nodo, primero hay que encontrarlo. Pulsa los botones del laboratorio:
+				cada uno ejecuta el código que muestra sobre el tablón de ejemplo y marca en amarillo lo que encuentra.
+			</p>
+			<nav class="indice" aria-label="Secciones">
+				<a href="#laboratorio">Laboratorio</a>
+				<a href="#metodos">Métodos</a>
+				<a href="#colecciones">Colecciones</a>
+				<a href="#navegar">Navegar</a>
+				<a href="#atajos">Atajos</a>
+				<a href="#consejos">Consejos</a>
+				<a href="#ejercicios">Ejercicios</a>
+			</nav>
+		</div>
+	</header>
+
+
+	<!-- ============================================================
+	     LABORATORIO: documento de ejemplo + consola
+	     ============================================================ -->
+	<section class="banda banda-laboratorio" id="laboratorio">
+		<div class="contenedor laboratorio">
+
+			<!-- Documento de ejemplo sobre el que se hacen las búsquedas -->
+			<div class="documento">
+				<div class="barra">
+					<span>Documento de ejemplo</span>
+					<span>Clic en un elemento para seleccionarlo</span>
+				</div>
+
+				<div id="ejemplo">
+					<section id="tablon" class="tablon">
+						<h2>Tablón de anuncios</h2>
+
+						<ul class="anuncios">
+							<li class="anuncio urgente" data-cat="evento">
+								<h3>Charla de ciberseguridad</h3>
+								<p>Jueves a las 10:00 en el salón de actos.</p>
+							</li>
+							<li class="anuncio" data-cat="venta">
+								<h3>Vendo portátil</h3>
+								<p>16 GB de RAM, poco uso. Preguntad en 2º DAW.</p>
+							</li>
+							<li class="anuncio" data-cat="aviso">
+								<h3>Cambio de horario</h3>
+								<p>El lunes la tutoría pasa a las 12:00.</p>
+							</li>
+							<li class="anuncio" data-cat="venta">
+								<h3>Libros de 1º</h3>
+								<p>Lote completo a mitad de precio.</p>
+							</li>
+						</ul>
+
+						<form name="filtro">
+							<input name="busqueda" value="portátil" aria-label="Buscar">
+							<select name="categoria" aria-label="Categoría">
+								<option>todas</option>
+								<option>evento</option>
+								<option>venta</option>
+								<option>aviso</option>
+							</select>
+						</form>
+
+						<table class="examenes">
+							<caption>Próximos exámenes</caption>
+							<thead>
+								<tr><th>Módulo</th><th>Fecha</th></tr>
+							</thead>
+							<tbody>
+								<tr><td>Cliente</td><td>15/12</td></tr>
+								<tr><td>Despliegue</td><td>18/12</td></tr>
+							</tbody>
+						</table>
+					</section>
+				</div>
+			</div>
+
+			<!-- Consola: pestañas, resultado y botones -->
+			<div class="consola">
+				<div class="pestanas" role="tablist">
+					<button role="tab" aria-selected="true" data-panel="panel-buscar">Buscar</button>
+					<button role="tab" aria-selected="false" data-panel="panel-navegar">Navegar</button>
+					<button role="tab" aria-selected="false" data-panel="panel-colecciones">Viva / estática</button>
+					<button role="tab" aria-selected="false" data-panel="panel-atajos">Atajos</button>
+				</div>
+
+				<div id="salida" aria-live="polite"></div>
+
+				<!-- Los botones de estos paneles se generan desde js/laboratorio.js -->
+				<div class="panel" id="panel-buscar" role="tabpanel"></div>
+
+				<div class="panel" id="panel-navegar" role="tabpanel" hidden>
+					<p>Seleccionado: <span id="info-seleccion"></span> — haz clic en el tablón para cambiarlo.</p>
+				</div>
+
+				<div class="panel" id="panel-colecciones" role="tabpanel" hidden>
+					<p>Guarda las dos colecciones, añade un anuncio y vuelve a mirar cuántos elementos tiene cada una.</p>
+					<button class="boton boton-oscuro" id="btn-guardar">1 · Guardar colecciones</button>
+					<button class="boton boton-oscuro" id="btn-anadir">2 · Añadir anuncio</button>
+					<button class="boton boton-oscuro" id="btn-comparar">3 · Comparar length</button>
+					<button class="boton" id="btn-reiniciar">Reiniciar</button>
+				</div>
+
+				<div class="panel" id="panel-atajos" role="tabpanel" hidden></div>
+			</div>
+
+		</div>
+
+		<p class="contenedor nota">
+			Truco para clase: en las herramientas de desarrollo, <code>$0</code> es el elemento seleccionado
+			en el inspector. Prueba <code>$0.parentElement</code> en la consola.
+		</p>
+	</section>
+
+
+	<!-- ============================================================
+	     CONTENIDO: resumen teórico
+	     ============================================================ -->
+	<main class="banda">
+		<div class="contenedor lectura">
+
+			<!-- 4. Métodos de búsqueda -->
+			<h2 id="metodos">4. Los métodos de búsqueda</h2>
+			<p>
+				Se llaman desde <code>document</code>. Los dos de la familia <code>querySelector</code> también
+				se pueden llamar desde cualquier elemento, y entonces solo buscan dentro de él:
+				<code>tablon.querySelectorAll("h3")</code>.
+			</p>
+
+<pre>let element      = document.getElementById("tablon");
+let elements     = document.getElementsByTagName("h3");
+let elementsName = document.getElementsByName("categoria");
+let firstElement = document.querySelector(".anuncio");
+let allElements  = document.querySelectorAll(".anuncio");</pre>
+
+			<table class="tabla tabla-apilable">
+				<thead>
+					<tr><th>Método</th><th>Devuelve</th><th>Notas</th></tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td><code>getElementById(id)</code></td>
+						<td>El elemento, o <code>null</code></td>
+						<td>El más rápido. El id debe ser único. Solo existe en <code>document</code>.</td>
+					</tr>
+					<tr>
+						<td><code>getElementsByTagName(tag)</code></td>
+						<td>HTMLCollection viva</td>
+						<td>Primitivo pero rápido en ciertos casos.</td>
+					</tr>
+					<tr>
+						<td><code>getElementsByName(name)</code></td>
+						<td>NodeList viva</td>
+						<td>Útil con formularios (<code>name</code> de inputs y selects).</td>
+					</tr>
+					<tr>
+						<td><code>querySelector(sel)</code></td>
+						<td>El primer elemento que encaja, o <code>null</code></td>
+						<td>Acepta cualquier selector CSS: clases, atributos, anidamientos…</td>
+					</tr>
+					<tr>
+						<td><code>querySelectorAll(sel)</code></td>
+						<td>NodeList estática con todos</td>
+						<td>Junto con <code>querySelector</code> cubre el 95 % de los casos.</td>
+					</tr>
+				</tbody>
+			</table>
+
+			<p>Algunos selectores que merece la pena enseñar con el tablón:</p>
+
+<pre>document.querySelector("#tablon h2")                     // descendiente
+document.querySelectorAll(".anuncios > li")              // hijo directo
+document.querySelectorAll('[data-cat="venta"]')          // atributo
+document.querySelectorAll(".anuncio:not(.urgente)")      // negación
+document.querySelector(".anuncio:last-child h3")         // pseudoclase
+document.querySelectorAll("h2, caption")                 // varios a la vez</pre>
+
+			<div class="aviso">
+				<b>Si no encuentra nada</b>
+				<p>
+					<code>getElementById</code> y <code>querySelector</code> devuelven <code>null</code>; los métodos
+					de varios devuelven una colección vacía (<code>length</code> 0). Usar <code>null.textContent</code>
+					lanza <code>TypeError: Cannot read properties of null</code>: es el error más típico del tema.
+				</p>
+			</div>
+
+			<!-- Colecciones -->
+			<h2 id="colecciones">Colecciones que no son arrays</h2>
+			<p>
+				Los métodos que devuelven varios nodos dan un <code>HTMLCollection</code> o un <code>NodeList</code>,
+				no un array. Se recorren con <code>for…of</code> y tienen <code>length</code>, pero no tienen
+				<code>map</code>, <code>filter</code> ni <code>reduce</code> (<code>NodeList</code> sí tiene
+				<code>forEach</code>). Aquí entra el spread de antes:
+			</p>
+
+<pre>const titulos = document.querySelectorAll(".anuncio h3");
+
+titulos.map(h => h.textContent);                 // ✘ TypeError: titulos.map is not a function
+[...titulos].map(h => h.textContent);            // ✔ spread
+Array.from(titulos).map(h => h.textContent);     // ✔ Array.from
+Array.from(titulos, h => h.textContent);         // ✔ Array.from con función de mapeo</pre>
+
+			<div class="aviso aviso-destacado">
+				<b>Viva frente a estática</b>
+				<p>
+					Una colección viva (<code>getElementsBy…</code>) se actualiza sola cuando cambia el DOM.
+					La <code>NodeList</code> de <code>querySelectorAll</code> es una foto del momento. Compruébalo en
+					la pestaña «Viva / estática» del laboratorio. Ojo con los bucles que añaden o quitan elementos
+					de una colección viva mientras la recorren.
+				</p>
+			</div>
+
+			<!-- 4.1. Navegar -->
+			<h2 id="navegar">4.1. Navegar desde un nodo</h2>
+			<p>
+				A menudo partimos de un nodo ya localizado y queremos movernos a sus parientes. En la pestaña
+				«Navegar» puedes seleccionar cualquier elemento del tablón y probar cada propiedad.
+			</p>
+
+			<ul class="familia">
+				<li>
+					<b>Padre</b>
+					<code>parentElement</code> · <code>closest(sel)</code>: el ancestro más cercano que encaje,
+					empezando por el propio elemento.
+				</li>
+				<li>
+					<b>Hijos</b>
+					<code>children</code>, <code>firstElementChild</code>, <code>lastElementChild</code>,
+					<code>childElementCount</code>, <code>hasChildNodes()</code>
+				</li>
+				<li>
+					<b>Hermanos</b>
+					<code>nextElementSibling</code>, <code>previousElementSibling</code>
+					(devuelven <code>null</code> en los extremos)
+				</li>
+			</ul>
+
+<pre>const celda = document.querySelector(".examenes td");
+celda.closest("table");        // la tabla que la contiene
+celda.closest("section");      // el tablón
+celda.closest("form");         // null: no está dentro de ningún formulario</pre>
+
+			<p>
+				Las variantes sin «Element» (<code>childNodes</code>, <code>firstChild</code>,
+				<code>nextSibling</code>…) incluyen nodos de texto (los saltos de línea del HTML) y comentarios.
+				Casi nunca son lo que buscas: en el tablón, <code>ul.children.length</code> es 4, pero
+				<code>ul.childNodes.length</code> es 9.
+			</p>
+
+			<!-- 4.2. Atajos -->
+			<h2 id="atajos">4.2. Atajos de document</h2>
+
+			<table class="tabla tabla-apilable">
+				<thead>
+					<tr><th>Atajo</th><th>Qué es</th></tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td><code>document.documentElement</code></td>
+						<td>El elemento <code>&lt;html&gt;</code></td>
+					</tr>
+					<tr>
+						<td><code>document.head</code> · <code>document.body</code></td>
+						<td><code>&lt;head&gt;</code> y <code>&lt;body&gt;</code></td>
+					</tr>
+					<tr>
+						<td><code>document.title</code></td>
+						<td>El texto del título (se puede leer y cambiar)</td>
+					</tr>
+					<tr>
+						<td><code>document.forms</code></td>
+						<td>Los formularios; se accede por nombre: <code>document.forms.filtro.busqueda.value</code></td>
+					</tr>
+					<tr>
+						<td><code>document.links</code> · <code>images</code> · <code>scripts</code></td>
+						<td>Enlaces con <code>href</code>, imágenes y scripts (HTMLCollection)</td>
+					</tr>
+					<tr>
+						<td><code>document.anchors</code></td>
+						<td>Solo los <code>&lt;a name&gt;</code>: está obsoleto, basta con mencionarlo</td>
+					</tr>
+				</tbody>
+			</table>
+
+			<!-- Consejos -->
+			<h2 id="consejos">¿Qué método de búsqueda uso?</h2>
+			<p>
+				No hay uno mejor en todas las ocasiones. Para no fallar, <code>querySelector</code> y
+				<code>querySelectorAll</code> con selectores CSS: cambiar el selector es cambiar la «consulta»,
+				sin tocar más código. Los métodos primitivos pueden ser más rápidos en casos concretos.
+			</p>
+			<p>Y guarda las búsquedas en variables: no repitas el mismo <code>querySelector</code> en cada vuelta de un bucle.</p>
+
+<pre>// ✘ busca en el DOM dos veces en cada vuelta
+for (let i = 0; i &lt; document.querySelectorAll(".anuncio").length; i++) {
+	console.log(document.querySelectorAll(".anuncio")[i].textContent);
+}
+
+// ✔ una sola búsqueda
+const anuncios = document.querySelectorAll(".anuncio");
+for (const a of anuncios) console.log(a.textContent);</pre>
+
+		</div>
+	</main>
+
+
+	<!-- ============================================================
+	     EJERCICIOS (se generan desde js/datos-ejercicios.js)
+	     ============================================================ -->
+	<section class="banda banda-ejercicios" id="ejercicios">
+		<div class="contenedor lectura">
+			<h2>Ejercicios</h2>
+			<p>
+				Todos se hacen sobre el mismo tablón, que va en el fichero de práctica junto a esta página.
+				Ese fichero incluye una función <code>marcar(x)</code> que resalta un elemento o una colección,
+				para que el alumnado vea qué ha encontrado sin saber aún modificar estilos.
+			</p>
+			<div id="lista-ejercicios"></div>
+		</div>
+	</section>
+
+
+	<!-- Scripts: el orden importa, cada uno usa lo que define el anterior -->
+	<script src="js/utilidades.js"></script>
+	<script src="js/laboratorio.js"></script>
+	<script src="js/datos-ejercicios.js"></script>
+	<script src="js/ejercicios.js"></script>
+</body>
+</html>
