@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Práctica · 5. Crear y modificar elementos</title>
+	<style>
+		body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+		.anuncios { list-style: none; padding: 0; display: grid; gap: .5rem; }
+		.anuncio { border: 1px solid #ccc; padding: .5rem .8rem; }
+		.anuncio h3 { margin: 0; font-size: 1rem; }
+		.anuncio p { margin: .2rem 0 0; color: #555; }
+		.urgente { border-left: 4px solid #111; }
+		.oculto { display: none; }
+		table { border-collapse: collapse; margin-top: 1rem; }
+		th, td { border: 1px solid #ccc; padding: .3rem .6rem; text-align: left; }
+		caption { text-align: left; font-weight: bold; }
+		form { margin-top: 1rem; }
+		form input { width: 100%; padding: .4rem; font-family: monospace; }
+		.comentarios { margin-top: 1rem; padding: .5rem .8rem; border: 1px solid #ccc; }
+		.comentarios p { margin: .4rem 0 0; padding-top: .4rem; border-top: 1px solid #eee; }
+		/* Lo usa la función marcar() */
+		.marcado { outline: 3px solid #ffe600; background: #fff7b0; }
+	</style>
+</head>
+<body>
+
+	<section id="tablon" class="tablon">
+		<h2>Tablón de anuncios</h2>
+
+		<ul class="anuncios">
+			<li class="anuncio urgente" data-cat="evento">
+				<h3>Charla de ciberseguridad</h3>
+				<p>Jueves a las 10:00 en el salón de actos.</p>
+			</li>
+			<li class="anuncio" data-cat="venta">
+				<h3>Vendo portátil</h3>
+				<p>16 GB de RAM, poco uso.<span class="oculto"> Precio: 300 €.</span></p>
+			</li>
+			<li class="anuncio" data-cat="aviso">
+				<h3>Cambio de horario</h3>
+				<p>El lunes la tutoría pasa a las 12:00.</p>
+			</li>
+			<li class="anuncio" data-cat="venta">
+				<h3>Libros de 1º</h3>
+				<p>Lote completo a mitad de precio.</p>
+			</li>
+		</ul>
+
+		<table class="examenes">
+			<caption>Próximos exámenes</caption>
+			<thead>
+				<tr><th>Módulo</th><th>Fecha</th></tr>
+			</thead>
+			<tbody>
+				<tr><td>Cliente</td><td>15/12</td></tr>
+				<tr><td>Despliegue</td><td>18/12</td></tr>
+			</tbody>
+		</table>
+
+		<!-- Comentario «peligroso» para el ejercicio 13 -->
+		<form name="comentario">
+			<label>Comentario de un alumno:
+				<input name="texto" value="&lt;img src=&quot;x&quot; onerror=&quot;alert('XSS')&quot;&gt;">
+			</label>
+		</form>
+
+		<div class="comentarios" id="comentarios">
+			<b>Comentarios</b>
+		</div>
+	</section>
+
+	<script>
+		// Función de ayuda: resalta en amarillo un elemento o una colección.
+		// Uso: marcar(elemento)  ·  marcar(coleccion)  ·  marcar(null) avisa por consola
+		function marcar(x) {
+			if (!x) { console.warn("marcar(): no hay nada que marcar (" + x + ")"); return; }
+			const lista = x instanceof Element ? [x] : [...x];
+			lista.forEach(el => el.classList.add("marcado"));
+			console.log("Marcados:", lista.length);
+		}
+
+		// Consejo: recarga la página entre ejercicio y ejercicio para empezar
+		// siempre desde el tablón original.
+
+		// ============ BÁSICO ============
+		// 1. Cambia el título del tablón por "Tablón de 2º DAW" usando textContent.
+
+		// 2. Muestra por consola el innerHTML y el outerHTML del primer anuncio.
+		//    ¿Qué diferencia hay?
+
+		// 3. Compara textContent e innerText del párrafo del anuncio "Vendo portátil".
+		//    ¿Por qué no coinciden?
+
+		// 4. Asigna "<em>Importante</em>" al primer <h3>: primero con textContent
+		//    y después con innerHTML. Explica qué ves en cada caso.
+
+		// 5. Crea con createElement un <p class="pie"> con el texto
+		//    "Última actualización: hoy" y añádelo al final del tablón.
+
+		// ============ APLICACIÓN ============
+		// 6. Elimina el anuncio "Cambio de horario" buscándolo por el texto
+		//    de su título (no por su categoría).
+
+		// 7. Con insertAdjacentHTML, inserta <p>¡Nuevo!</p> en las cuatro posiciones
+		//    alrededor del segundo anuncio (recarga entre una y otra).
+		//    Dibuja en el cuaderno dónde queda cada uno.
+
+		// 8. Clona el primer anuncio con cloneNode(true), cambia el título del clon
+		//    y colócalo justo después del original con after().
+		//    Prueba después con cloneNode(false): ¿qué pasa?
+
+		// 9. Vacía el tbody de la tabla con replaceChildren(). Después, con una sola
+		//    llamada a replaceChildren, ponle dos filas nuevas creadas con createElement.
+
+		// 10. Añade el texto " (vendido)" al final del párrafo de cada anuncio
+		//     de venta, usando append (sin innerHTML).
+
+		// ============ RETO ============
+		// 11. Escribe crearAnuncio({ titulo, texto, categoria }), que devuelva un <li>
+		//     completo sin usar innerHTML. Úsala para añadir dos anuncios al principio
+		//     de la lista en una sola llamada.
+
+		// 12. Reescribe este código antiguo con los métodos modernos:
+		//     const ul = document.querySelector(".anuncios");
+		//     const li = document.createElement("li");
+		//     li.appendChild(document.createTextNode("Hola"));
+		//     ul.insertBefore(li, ul.firstChild);
+		//     ul.removeChild(ul.lastElementChild);
+
+		// 13. El formulario "comentario" trae un texto peligroso. Léelo y publícalo
+		//     en #comentarios primero con innerHTML y después de forma segura.
+		//     Explica qué ha pasado.
+
+		// 14. Ordena los anuncios alfabéticamente por título sin crear ningún nodo
+		//     nuevo. ¿Por qué no se duplican?
+
+		// 15. Escribe numerar(ul): pone delante de cada título un <span class="num">
+		//     con su número ("1. ", "2. "...). Si se llama otra vez (por ejemplo,
+		//     después de borrar un anuncio), debe renumerar sin duplicar los números.
+
+	</script>
+</body>
+</html>

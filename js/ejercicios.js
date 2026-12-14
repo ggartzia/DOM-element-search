@@ -1,7 +1,9 @@
 /* ================================================================
    EJERCICIOS
-   Pinta en la página los ejercicios de js/datos-ejercicios.js.
-   Necesita: js/utilidades.js y js/datos-ejercicios.js
+   Pinta en la página los ejercicios del fichero de datos que cargue
+   cada página. Es el mismo script para las dos.
+   Necesita: js/utilidades.js y el fichero de datos de la página
+   (js/datos-ejercicios-buscar.js o js/datos-ejercicios-modificar.js)
    ================================================================ */
 
 
@@ -28,8 +30,10 @@ function quitarSangria(texto) {
 function htmlEjercicio(ejercicio, numero) {
 	let html = `
 		<div class="ejercicio">
-			<p><b>${numero}.</b>${ejercicio.enunciado}</p>
+			<div class="enunciado"><b>${numero}.</b>${ejercicio.enunciado}</div>
 			<details>
+				<summary>Ver solución</summary>
+				<pre>${escaparHtml(quitarSangria(ejercicio.solucion))}</pre>
 	`;
 
 	if (ejercicio.explicacion) {

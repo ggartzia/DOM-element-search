@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>5. Crear y modificar elementos · El DOM</title>
+	<meta name="claude:search" content="Página de clase sobre cómo crear y modificar elementos del DOM en JavaScript: createElement, innerHTML, outerHTML, textContent, innerText, insertAdjacentHTML, append, prepend, before, after, cloneNode, remove, replaceChildren y el riesgo de XSS con innerHTML. Incluye un laboratorio interactivo que modifica en directo un tablón de anuncios de ejemplo, un diagrama de las posiciones de inserción y quince ejercicios con soluciones desplegables.">
+
+	<!-- Tipografías -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+
+	<!-- Estilos del proyecto -->
+	<link rel="stylesheet" href="css/base.css">
+	<link rel="stylesheet" href="css/cabecera.css">
+	<link rel="stylesheet" href="css/laboratorio.css">
+	<link rel="stylesheet" href="css/contenido.css">
+	<link rel="stylesheet" href="css/ejercicios.css">
+</head>
+<body>
+
+	<!-- ============================================================
+	     CABECERA
+	     ============================================================ -->
+	<header class="banda cabecera">
+		<div class="contenedor">
+			<nav class="barra-temas" aria-label="Páginas del tema">
+				<a href="index.html">← Menú</a>
+				<a href="buscar.html">4. Buscar elementos</a>
+				<a href="modificar.html" aria-current="page">5. Crear y modificar</a>
+			</nav>
+			<h1>Crear y modificar elementos</h1>
+			<p>
+				Una vez encontrado un nodo, podemos leer y cambiar su contenido, insertar nodos nuevos,
+				moverlos, clonarlos o quitarlos. Los botones del laboratorio cambian el tablón de verdad:
+				usa «Reiniciar tablón» para dejarlo como al principio.
+			</p>
+			<nav class="indice" aria-label="Secciones">
+				<a href="#laboratorio">Laboratorio</a>
+				<a href="#crear">Crear</a>
+				<a href="#arsenal">Arsenal</a>
+				<a href="#posiciones">Posiciones</a>
+				<a href="#mover">Mover y clonar</a>
+				<a href="#seguridad">Seguridad</a>
+				<a href="#ejercicios">Ejercicios</a>
+			</nav>
+		</div>
+	</header>
+
+
+	<!-- ============================================================
+	     LABORATORIO: documento de ejemplo + consola
+	     ============================================================ -->
+	<section class="banda banda-laboratorio" id="laboratorio">
+		<div class="contenedor laboratorio">
+
+			<!-- Documento de ejemplo que se modifica -->
+			<div class="documento">
+				<div class="barra">
+					<span>Documento de ejemplo</span>
+					<button id="btn-reiniciar-tablon">Reiniciar tablón</button>
+				</div>
+
+				<div id="ejemplo">
+					<section id="tablon" class="tablon">
+						<h2>Tablón de anuncios</h2>
+
+						<ul class="anuncios">
+							<li class="anuncio urgente" data-cat="evento">
+								<h3>Charla de ciberseguridad</h3>
+								<p>Jueves a las 10:00 en el salón de actos.</p>
+							</li>
+							<li class="anuncio" data-cat="venta">
+								<h3>Vendo portátil</h3>
+								<p>16 GB de RAM, poco uso.<span class="oculto"> Precio: 300 €.</span></p>
+							</li>
+							<li class="anuncio" data-cat="aviso">
+								<h3>Cambio de horario</h3>
+								<p>El lunes la tutoría pasa a las 12:00.</p>
+							</li>
+							<li class="anuncio" data-cat="venta">
+								<h3>Libros de 1º</h3>
+								<p>Lote completo a mitad de precio.</p>
+							</li>
+						</ul>
+
+						<table class="examenes">
+							<caption>Próximos exámenes</caption>
+							<thead>
+								<tr><th>Módulo</th><th>Fecha</th></tr>
+							</thead>
+							<tbody>
+								<tr><td>Cliente</td><td>15/12</td></tr>
+								<tr><td>Despliegue</td><td>18/12</td></tr>
+							</tbody>
+						</table>
+
+						<div class="comentarios" id="comentarios">
+							<b>Comentarios</b>
+						</div>
+					</section>
+				</div>
+			</div>
+
+			<!-- Consola: pestañas, resultado y botones -->
+			<div class="consola">
+				<div class="pestanas" role="tablist">
+					<button role="tab" aria-selected="true" data-panel="panel-leer">Leer</button>
+					<button role="tab" aria-selected="false" data-panel="panel-escribir">Escribir</button>
+					<button role="tab" aria-selected="false" data-panel="panel-insertar">Insertar</button>
+					<button role="tab" aria-selected="false" data-panel="panel-xss">XSS</button>
+				</div>
+
+				<div id="salida" aria-live="polite"></div>
+
+				<!-- Los botones de estos paneles se generan desde js/laboratorio-modificar.js -->
+				<div class="panel" id="panel-leer" role="tabpanel"></div>
+				<div class="panel" id="panel-escribir" role="tabpanel" hidden></div>
+				<div class="panel" id="panel-insertar" role="tabpanel" hidden></div>
+
+				<div class="panel" id="panel-xss" role="tabpanel" hidden>
+					<p>
+						Un alumno escribe esto como comentario. Publícalo de las dos formas y mira qué le pasa
+						al título del tablón.
+					</p>
+					<div class="selector-propio">
+						<input id="texto-comentario" aria-label="Texto del comentario" spellcheck="false"
+							value="<img src=&quot;x&quot; onerror=&quot;document.querySelector('#tablon h2').textContent = '¡Hackeado!'&quot;>">
+					</div>
+					<button class="boton boton-oscuro" id="btn-publicar-html">Publicar con innerHTML</button>
+					<button class="boton boton-oscuro" id="btn-publicar-texto">Publicar con textContent</button>
+				</div>
+			</div>
+
+		</div>
+
+		<p class="contenedor nota">
+			Truco para clase: después de cada botón, abre el inspector. Los nodos nuevos aparecen
+			parpadeando en el árbol de Elements.
+		</p>
+	</section>
+
+
+	<!-- ============================================================
+	     CONTENIDO: resumen teórico
+	     ============================================================ -->
+	<main class="banda">
+		<div class="contenedor lectura">
+
+			<!-- 5. Crear -->
+			<h2 id="crear">5. Crear elementos</h2>
+			<p>
+				Los nodos se crean normalmente con <code>document.createElement()</code>, y también de forma
+				implícita al asignar <code>innerHTML</code> o al usar <code>.append()</code> con texto. Al crearse,
+				el nodo es un objeto (del prototipo <code>HTMLElement</code>: ¡la unidad 2.2 en acción!) que se
+				manipula como cualquier otro: se le ponen propiedades, se puede clonar con
+				<code>cloneNode()</code> y se inserta con <code>append()</code>.
+			</p>
+
+<pre>const li = document.createElement("li");    // existe, pero aún no está en la página
+li.className = "anuncio";
+li.dataset.cat = "aviso";
+
+const titulo = document.createElement("h3");
+titulo.textContent = "Excursión a Tknika";
+
+li.append(titulo, "Salimos a las 9:00");     // append admite varios nodos y textos
+document.querySelector(".anuncios").append(li);   // ahora sí se ve</pre>
+
+			<div class="aviso">
+				<b>Un nodo creado no se ve hasta que se inserta</b>
+				<p>
+					<code>createElement</code> solo crea el objeto en memoria. Hasta que no lo metes en un nodo
+					que ya está en el documento (con <code>append</code>, <code>before</code>…), no aparece
+					en la página.
+				</p>
+			</div>
+
+			<!-- 5.1. Arsenal -->
+			<h2 id="arsenal">5.1. El arsenal de modificación</h2>
+
+			<table class="tabla tabla-apilable">
+				<thead>
+					<tr><th>Método / propiedad</th><th>¿Qué hace?</th></tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td><code>.innerHTML</code> · <code>.outerHTML</code></td>
+						<td>Lee o cambia el HTML interior (o el del elemento entero). Interpreta etiquetas.</td>
+					</tr>
+					<tr>
+						<td><code>.textContent</code> · <code>.innerText</code></td>
+						<td>
+							Solo texto, sin interpretar HTML. <code>innerText</code> tiene en cuenta el CSS y el
+							layout; <code>textContent</code> da el texto bruto y suele ser la mejor opción.
+						</td>
+					</tr>
+					<tr>
+						<td><code>.insertAdjacentHTML(pos, html)</code></td>
+						<td>
+							Inserta HTML en posiciones precisas: <code>beforebegin</code>, <code>afterbegin</code>,
+							<code>beforeend</code>, <code>afterend</code>. Más detalle en
+							<a href="https://developer.mozilla.org/es/docs/Web/API/Element/insertAdjacentHTML">MDN</a>.
+						</td>
+					</tr>
+					<tr>
+						<td><code>.append()</code> · <code>.prepend()</code></td>
+						<td>Añade contenido (nodos o texto) al final / al principio del elemento.</td>
+					</tr>
+					<tr>
+						<td><code>.after()</code> · <code>.before()</code></td>
+						<td>Inserta como hermano después / antes del elemento.</td>
+					</tr>
+					<tr>
+						<td><code>.cloneNode(deep)</code></td>
+						<td>Clona el nodo, con descendientes (<code>true</code>) o sin ellos (<code>false</code>).</td>
+					</tr>
+					<tr>
+						<td><code>.remove()</code></td>
+						<td>Elimina el nodo.</td>
+					</tr>
+					<tr>
+						<td><code>.replaceChildren(...)</code></td>
+						<td>
+							Sustituye todos los hijos. Sin argumentos vacía el elemento
+							(mejor que <code>innerHTML = ""</code>).
+						</td>
+					</tr>
+				</tbody>
+			</table>
+
+			<p>
+				En código antiguo verás <code>appendChild()</code>, <code>insertBefore()</code> y
+				<code>removeChild()</code>: siguen funcionando, pero los modernos son más flexibles
+				(aceptan varios argumentos y también texto).
+			</p>
+
+<pre>let element = document.getElementById("tablon");
+element.innerHTML = "Nuevo contenido";
+element.insertAdjacentHTML("beforeend", "&lt;p&gt;Más contenido&lt;/p&gt;");
+element.append("Texto adicional");
+element.remove();</pre>
+
+			<!-- Posiciones -->
+			<h2 id="posiciones">Dónde se inserta cada cosa</h2>
+			<p>
+				Las cuatro posiciones de <code>insertAdjacentHTML</code> coinciden con los cuatro métodos
+				modernos. La diferencia es que <code>insertAdjacentHTML</code> recibe HTML en texto y los métodos
+				reciben nodos o texto plano.
+			</p>
+
+			<div class="posiciones" role="img" aria-label="Posiciones de inserción alrededor de un elemento li">
+				<div class="fila punto"><span>beforebegin</span><span>el.before()</span></div>
+				<div class="caja">
+					<div class="etiqueta-html">&lt;li class="anuncio"&gt;</div>
+					<div class="fila punto"><span>afterbegin</span><span>el.prepend()</span></div>
+					<div class="contenido-caja">&lt;h3&gt;…&lt;/h3&gt; &lt;p&gt;…&lt;/p&gt;</div>
+					<div class="fila punto"><span>beforeend</span><span>el.append()</span></div>
+					<div class="etiqueta-html">&lt;/li&gt;</div>
+				</div>
+				<div class="fila punto"><span>afterend</span><span>el.after()</span></div>
+			</div>
+
+<pre>const anuncio = document.querySelector(".anuncio");
+
+anuncio.insertAdjacentHTML("beforebegin", "&lt;p&gt;antes del li&lt;/p&gt;");
+anuncio.insertAdjacentHTML("afterbegin",  "&lt;p&gt;primer hijo&lt;/p&gt;");
+anuncio.insertAdjacentHTML("beforeend",   "&lt;p&gt;último hijo&lt;/p&gt;");
+anuncio.insertAdjacentHTML("afterend",    "&lt;p&gt;después del li&lt;/p&gt;");</pre>
+
+			<!-- Mover, clonar y eliminar -->
+			<h2 id="mover">Mover, clonar y eliminar</h2>
+			<p>
+				Un nodo solo puede estar en un sitio. Si haces <code>append</code> de un nodo que ya está en la
+				página, no se copia: <strong>se mueve</strong>. Para tener dos, hay que clonarlo antes.
+			</p>
+
+<pre>const ul = document.querySelector(".anuncios");
+
+ul.append(ul.firstElementChild);                   // mueve el primero al final
+ul.append(ul.firstElementChild.cloneNode(true));   // añade una copia completa
+ul.append(ul.firstElementChild.cloneNode(false));  // copia el &lt;li&gt; vacío, sin hijos
+
+ul.lastElementChild.remove();                      // quita el último
+ul.replaceChildren();                              // vacía la lista</pre>
+
+			<p>
+				Esto, junto con el spread, permite reordenar una lista sin crear nada nuevo:
+				<code>ul.append(...[...ul.children].reverse())</code> le da la vuelta.
+			</p>
+
+			<div class="aviso">
+				<b>Varios cambios, una sola inserción</b>
+				<p>
+					Cada inserción en la página puede obligar al navegador a recalcular el diseño. Si vas a
+					añadir muchos nodos, créalos primero y mételos de una vez: <code>ul.append(...nuevos)</code>.
+				</p>
+			</div>
+
+			<!-- Seguridad -->
+			<h2 id="seguridad">innerHTML y la seguridad (XSS)</h2>
+
+			<div class="aviso aviso-destacado">
+				<b>⚠ innerHTML con datos del usuario abre la puerta al XSS</b>
+				<p>
+					En una SPA se recurre mucho a <code>innerHTML</code>, pero si solo cambias texto usa
+					<code>textContent</code>: no interpreta ni ejecuta HTML, lo que corta de raíz los ataques
+					<strong>XSS</strong> (<em>cross-site scripting</em>). Imagina un comentario que contiene
+					<code>&lt;img src="x" onerror="…"&gt;</code>: con <code>innerHTML</code>, el navegador crea la
+					imagen, falla al cargarla y ejecuta el código del <code>onerror</code>, que podría leer
+					cookies, el <code>localStorage</code> o enviar datos a otro servidor.
+				</p>
+			</div>
+
+<pre>const texto = formulario.comentario.value;   // lo escribe el usuario: no es de fiar
+
+// ✘ peligroso: interpreta el HTML que venga dentro
+comentarios.innerHTML += "&lt;p&gt;" + texto + "&lt;/p&gt;";
+
+// ✔ seguro: el texto se queda como texto
+const p = document.createElement("p");
+p.textContent = texto;
+comentarios.append(p);</pre>
+
+			<p>
+				Un detalle que sorprende: los <code>&lt;script&gt;</code> que se meten con <code>innerHTML</code> no
+				se ejecutan, pero los atributos de evento (<code>onerror</code>, <code>onload</code>…) sí. Por eso
+				no basta con «quitar los script». Si de verdad necesitas aceptar HTML del usuario, hay que
+				limpiarlo antes con una librería de saneamiento como DOMPurify.
+			</p>
+
+			<p>Regla práctica para el alumnado:</p>
+			<ul>
+				<li>Texto → <code>textContent</code> o <code>append("texto")</code>.</li>
+				<li>Estructura → <code>createElement</code> + <code>append</code>.</li>
+				<li><code>innerHTML</code> → solo con HTML escrito por ti, nunca con datos que vengan de fuera.</li>
+			</ul>
+
+		</div>
+	</main>
+
+
+	<!-- ============================================================
+	     EJERCICIOS (se generan desde js/datos-ejercicios-modificar.js)
+	     ============================================================ -->
+	<section class="banda banda-ejercicios" id="ejercicios">
+		<div class="contenedor lectura">
+			<h2>Ejercicios</h2>
+			<p>
+				Se hacen sobre el tablón del fichero de práctica
+				<a href="practica/crear-modificar.html">practica/crear-modificar.html</a>, que añade una zona de
+				comentarios y un anuncio con texto oculto. Conviene recargar la página entre ejercicio y ejercicio
+				para empezar siempre desde el tablón original.
+			</p>
+			<div id="lista-ejercicios"></div>
+		</div>
+	</section>
+
+
+	<!-- Scripts: el orden importa, cada uno usa lo que define el anterior -->
+	<script src="js/utilidades.js"></script>
+	<script src="js/laboratorio-modificar.js"></script>
+	<script src="js/datos-ejercicios-modificar.js"></script>
+	<script src="js/ejercicios.js"></script>
+</body>
+</html>

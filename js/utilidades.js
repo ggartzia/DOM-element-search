@@ -100,7 +100,16 @@ function describir(resultado) {
 		return { html: "<b>undefined</b>", elementos: [] };
 	}
 
-	// Números, textos y booleanos
+	// Textos largos o con varias líneas (innerHTML, outerHTML...): en un bloque
+	if (typeof resultado === "string" && (resultado.includes("\n") || resultado.length > 50)) {
+		return {
+			html: "<b>string</b> (" + resultado.length + " caracteres)" +
+				'<pre class="valor">' + escaparHtml(resultado) + "</pre>",
+			elementos: []
+		};
+	}
+
+	// Números, textos cortos y booleanos
 	if (typeof resultado !== "object") {
 		return {
 			html: "<b>" + escaparHtml(JSON.stringify(resultado)) + "</b> (" + typeof resultado + ")",
@@ -171,21 +180,28 @@ function mostrar(codigo, busqueda) {
 		};
 	}
 
-	// Quitamos las marcas de la búsqueda anterior
-	documentoEjemplo.querySelectorAll(".encontrado").forEach(elemento => {
-		elemento.classList.remove("encontrado");
-	});
-
-	// Marcamos solo lo que está dentro del documento de ejemplo
-	descripcion.elementos.forEach(elemento => {
-		if (documentoEjemplo.contains(elemento)) {
-			elemento.classList.add("encontrado");
-		}
-	});
+	marcarEncontrados(descripcion.elementos);
 
 	salida.innerHTML =
 		"<code>" + escaparHtml(codigo) + "</code>" +
 		'<div class="resultado">→ ' + descripcion.html + "</div>";
+}
+
+
+/**
+ * Quita las marcas amarillas anteriores y marca los elementos indicados,
+ * solo si están dentro del documento de ejemplo.
+ */
+function marcarEncontrados(elementos) {
+	documentoEjemplo.querySelectorAll(".encontrado").forEach(elemento => {
+		elemento.classList.remove("encontrado");
+	});
+
+	elementos.forEach(elemento => {
+		if (documentoEjemplo.contains(elemento)) {
+			elemento.classList.add("encontrado");
+		}
+	});
 }
 
 
@@ -208,6 +224,39 @@ function crearBoton(codigo, busqueda) {
 	boton.textContent = codigo;
 	boton.addEventListener("click", () => mostrar(codigo, busqueda));
 	return boton;
+}
+
+
+/**
+ * Hace funcionar las pestañas de la consola: al pulsar una, muestra su panel
+ * y oculta los demás. Si se pasa una función, se llama con el id del panel.
+ */
+function prepararPestanas(alCambiar) {
+	const pestanas = document.querySelectorAll(".pestanas button");
+
+	pestanas.forEach(pestana => {
+		pestana.addEventListener("click", () => {
+			pestanas.forEach(otra => {
+				const activa = otra === pestana;
+				otra.setAttribute("aria-selected", activa);
+				document.getElementById(otra.dataset.panel).hidden = !activa;
+			});
+
+			if (alCambiar) {
+				alCambiar(pestana.dataset.panel);
+			}
+		});
+	});
+}
+
+
+/**
+ * Añade a un panel un subtítulo para separar grupos de botones.
+ */
+function crearSubtitulo(panel, texto) {
+	const subtitulo = document.createElement("h4");
+	subtitulo.textContent = texto;
+	panel.append(subtitulo);
 }
 
 

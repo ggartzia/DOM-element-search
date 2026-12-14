@@ -116,3 +116,60 @@
 	display: block;
 	margin-bottom: 4px;
 }
+
+
+/* ---------- Diagrama de posiciones de inserción ---------- */
+
+.posiciones {
+	margin: 18px 0;
+	padding: 18px;
+	font: 14px/1.4 var(--letra-codigo);
+	background: var(--suave);
+}
+
+.posiciones .fila {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 12px;
+	align-items: center;
+	padding: 6px 10px;
+}
+
+.posiciones .fila span:last-child {
+	color: var(--apagado);
+	text-align: right;
+}
+
+/* La flecha amarilla indica dónde se inserta */
+.posiciones .punto {
+	border-left: 6px solid var(--amarillo);
+}
+
+/* El elemento de referencia */
+.posiciones .caja {
+	margin: 4px 0;
+	padding: 4px 0;
+	border: 2px solid var(--tinta);
+	background: var(--fondo);
+}
+
+.posiciones .etiqueta-html {
+	padding: 4px 10px;
+	font-weight: 600;
+}
+
+.posiciones .contenido-caja {
+	padding: 4px 10px 4px 34px;
+	color: var(--apagado);
+}
+
+@media (max-width: 600px) {
+	.posiciones .fila {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 2px;
+	}
+
+	.posiciones .fila span:last-child {
+		text-align: left;
+	}
+}
