@@ -135,7 +135,7 @@
 		</div>
 
 		<p class="contenedor nota">
-			Truco para clase: después de cada botón, abre el inspector. Los nodos nuevos aparecen
+			Después de cada botón, abre el inspector. Los nodos nuevos aparecen
 			parpadeando en el árbol de Elements.
 		</p>
 	</section>
@@ -152,7 +152,7 @@
 			<p>
 				Los nodos se crean normalmente con <code>document.createElement()</code>, y también de forma
 				implícita al asignar <code>innerHTML</code> o al usar <code>.append()</code> con texto. Al crearse,
-				el nodo es un objeto (del prototipo <code>HTMLElement</code>: ¡la unidad 2.2 en acción!) que se
+				el nodo es un objeto (del prototipo <code>HTMLElement</code>) que se
 				manipula como cualquier otro: se le ponen propiedades, se puede clonar con
 				<code>cloneNode()</code> y se inserta con <code>append()</code>.
 			</p>
@@ -329,7 +329,7 @@ comentarios.append(p);</pre>
 				limpiarlo antes con una librería de saneamiento como DOMPurify.
 			</p>
 
-			<p>Regla práctica para el alumnado:</p>
+			<p>Regla práctica:</p>
 			<ul>
 				<li>Texto → <code>textContent</code> o <code>append("texto")</code>.</li>
 				<li>Estructura → <code>createElement</code> + <code>append</code>.</li>
