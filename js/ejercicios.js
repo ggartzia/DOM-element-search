@@ -31,7 +31,8 @@ function htmlEjercicio(ejercicio, numero) {
 	let html = `
 		<div class="ejercicio">
 			<div class="enunciado"><b>${numero}.</b>${ejercicio.enunciado}</div>
-			<details>
+		</div>`;
+/**			<details>
 				<summary>Ver solución</summary>
 				<pre>${escaparHtml(quitarSangria(ejercicio.solucion))}</pre>
 	`;
@@ -44,7 +45,7 @@ function htmlEjercicio(ejercicio, numero) {
 			</details>
 		</div>
 	`;
-
+ */
 	return html;
 }
 
